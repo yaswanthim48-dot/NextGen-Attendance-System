@@ -1,0 +1,11 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-CORS
+opencv-python
+numpy
+Pillow
+python-dotenv
+openpyxl
+pandas
+pytest
