@@ -1,0 +1,514 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | AttendAI{% endblock %}
+{% block page_heading %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.student-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30px;
+    margin-bottom: 30px;
+    border-radius: 20px;
+    color: white;
+    background: linear-gradient(120deg, #201d45, #5144a8);
+}
+
+.student-tag {
+    display: inline-block;
+    padding: 6px 11px;
+    border: 1px solid #ffffff35;
+    border-radius: 20px;
+    color: #e3deff;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+}
+
+.student-welcome h1 {
+    margin: 12px 0 8px;
+    font-size: 26px;
+}
+
+.student-welcome p {
+    margin: 0;
+    color: #dedafc;
+    font-size: 14px;
+}
+
+.student-welcome-icon {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    border-radius: 20px;
+    background: #ffffff1c;
+    font-size: 34px;
+}
+
+.student-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin: 28px 0 17px;
+}
+
+.student-section-heading h2 {
+    margin: 0 0 5px;
+    color: #292744;
+    font-size: 20px;
+}
+
+.student-section-heading p {
+    margin: 0;
+    color: #89879c;
+    font-size: 13px;
+}
+
+.student-refresh {
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 10px;
+    background: #6957e8;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.student-refresh:hover {
+    background: #5543d0;
+}
+
+.student-message {
+    display: none;
+    padding: 13px 16px;
+    margin-bottom: 17px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.student-message.visible {
+    display: block;
+}
+
+.student-message.success {
+    background: #e9f9f1;
+    color: #168451;
+}
+
+.student-message.error {
+    background: #fff0f0;
+    color: #c34b4b;
+}
+
+.student-sessions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+}
+
+.student-session-card {
+    padding: 21px;
+    border: 1px solid #eae9f2;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 5px 20px #29215a08;
+}
+
+.student-session-card h3 {
+    margin: 0 0 14px;
+    color: #292744;
+    font-size: 17px;
+}
+
+.student-session-details {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 18px;
+    color: #77758b;
+    font-size: 12px;
+}
+
+.student-session-details span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.student-session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.student-session-actions button {
+    flex: 1;
+    min-width: 115px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #6957e8;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.student-session-actions button:hover {
+    background: #5543d0;
+}
+
+.student-session-actions button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.student-empty {
+    grid-column: 1 / -1;
+    padding: 35px 15px;
+    border: 1px dashed #dcd9ed;
+    border-radius: 15px;
+    background: white;
+    text-align: center;
+    color: #9290a4;
+    font-size: 13px;
+}
+
+.student-empty-icon {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+
+.student-record-card {
+    overflow-x: auto;
+    border: 1px solid #eae9f2;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 5px 20px #29215a08;
+}
+
+.student-record-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.student-record-table th {
+    padding: 15px 18px;
+    background: #f8f7fc;
+    color: #77758e;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    white-space: nowrap;
+}
+
+.student-record-table td {
+    padding: 16px 18px;
+    border-top: 1px solid #f0eff5;
+    color: #55546b;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.student-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #eeeaff;
+    color: #6553d6;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.student-status.present {
+    background: #e8f8ef;
+    color: #168451;
+}
+
+.student-status.pending {
+    background: #fff5df;
+    color: #a87517;
+}
+
+.student-status.absent {
+    background: #fff0f0;
+    color: #c34b4b;
+}
+
+.student-note {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 15px;
+    margin-top: 20px;
+    border: 1px solid #e9e5ff;
+    border-radius: 12px;
+    background: #f8f7ff;
+    color: #68647f;
+    font-size: 12px;
+}
+
+@media (max-width: 650px) {
+    .student-welcome {
+        padding: 22px 19px;
+    }
+
+    .student-welcome h1 {
+        font-size: 21px;
+    }
+
+    .student-welcome-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 25px;
+    }
+
+    .student-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="student-welcome">
+    <div>
+        <span class="student-tag">STUDENT PORTAL</span>
+        <h1>Welcome, {{ current_user.name }} 👋</h1>
+        <p>View your classes and track your attendance.</p>
+    </div>
+    <div class="student-welcome-icon">✦</div>
+</div>
+
+<div class="student-section-heading">
+    <div>
+        <h2>Available Attendance Sessions</h2>
+        <p>Check your class sessions and verification status.</p>
+    </div>
+
+    <button type="button" class="student-refresh" id="refreshButton"
+            onclick="loadSessions()">
+        ↻ Refresh Sessions
+    </button>
+</div>
+
+<div id="message" class="student-message"></div>
+
+<div id="sessions" class="student-sessions">
+    <div class="student-empty">Loading attendance sessions...</div>
+</div>
+
+<div class="student-section-heading">
+    <div>
+        <h2>My Attendance Records</h2>
+        <p>Review your recorded attendance information.</p>
+    </div>
+</div>
+
+<div class="student-record-card">
+    <table class="student-record-table">
+        <thead>
+            <tr>
+                <th>Session ID</th>
+                <th>Start Verification</th>
+                <th>End Verification</th>
+                <th>Attendance Status</th>
+            </tr>
+        </thead>
+        <tbody id="records">
+            <tr>
+                <td colspan="4">Loading records...</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="student-note">
+    <span>ℹ️</span>
+    <span>Attendance is recorded only after the required verification process is successfully completed.</span>
+</div>
+
+<script>
+async function loadSessions() {
+    const container = document.getElementById("sessions");
+    const refreshButton = document.getElementById("refreshButton");
+
+    container.innerHTML =
+        '<div class="student-empty">Loading attendance sessions...</div>';
+
+    refreshButton.disabled = true;
+
+    try {
+        const response = await fetch("/attendance/sessions");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load sessions.");
+        }
+
+        if (!Array.isArray(data.sessions) || data.sessions.length === 0) {
+            container.innerHTML = `
+                <div class="student-empty">
+                    <span class="student-empty-icon">📅</span>
+                    <strong>No attendance sessions available</strong>
+                    <p>Available class sessions will appear here.</p>
+                </div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+
+        data.sessions.forEach(session => {
+            const card = document.createElement("div");
+            card.className = "student-session-card";
+
+            const title = document.createElement("h3");
+            title.textContent = session.subject || "Class Session";
+
+            const details = document.createElement("div");
+            details.className = "student-session-details";
+
+            [
+                "Classroom: " + (session.classroom || "N/A"),
+                "Floor: " + (session.floor || "N/A"),
+                "Date: " + (session.date || "N/A")
+            ].forEach(text => {
+                const line = document.createElement("span");
+                line.textContent = "• " + text;
+                details.appendChild(line);
+            });
+
+            const actions = document.createElement("div");
+            actions.className = "student-session-actions";
+
+            const startButton = document.createElement("button");
+            startButton.type = "button";
+            startButton.textContent = "Start Verification";
+            startButton.onclick = () =>
+                verifyAttendance(session.session_id, "start");
+
+            const endButton = document.createElement("button");
+            endButton.type = "button";
+            endButton.textContent = "End Verification";
+            endButton.onclick = () =>
+                verifyAttendance(session.session_id, "end");
+
+            actions.appendChild(startButton);
+            actions.appendChild(endButton);
+
+            card.appendChild(title);
+            card.appendChild(details);
+            card.appendChild(actions);
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.innerHTML = `
+            <div class="student-empty">
+                Unable to load sessions. Please refresh.
+            </div>`;
+        showMessage(error.message, false);
+    } finally {
+        refreshButton.disabled = false;
+    }
+}
+
+async function verifyAttendance(sessionId, stage) {
+    showMessage(
+        "Identity verification is not connected yet. Attendance has not been marked.",
+        false
+    );
+}
+
+async function loadRecords() {
+    const tbody = document.getElementById("records");
+
+    try {
+        const response = await fetch("/attendance/my-records");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load records.");
+        }
+
+        tbody.innerHTML = "";
+
+        if (!Array.isArray(data.records) || data.records.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" style="text-align:center;padding:30px;">
+                        No attendance records available yet.
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        data.records.forEach(record => {
+            const row = document.createElement("tr");
+
+            const values = [
+                record.session_id,
+                record.start_verified ? "Completed" : "Pending",
+                record.end_verified ? "Completed" : "Pending",
+                record.status || "Pending"
+            ];
+
+            values.forEach((value, index) => {
+                const cell = document.createElement("td");
+
+                if (index === 3) {
+                    const badge = document.createElement("span");
+                    badge.className = "student-status";
+
+                    const status = String(value).toLowerCase();
+
+                    if (status === "present") {
+                        badge.classList.add("present");
+                    } else if (status === "pending" || status === "partial") {
+                        badge.classList.add("pending");
+                    } else if (status === "absent") {
+                        badge.classList.add("absent");
+                    }
+
+                    badge.textContent = value;
+                    cell.appendChild(badge);
+                } else {
+                    cell.textContent = value;
+                }
+
+                row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" style="text-align:center;padding:25px;">
+                    Unable to load attendance records.
+                </td>
+            </tr>`;
+    }
+}
+
+function showMessage(message, success) {
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+    box.className = "student-message visible " +
+        (success ? "success" : "error");
+}
+
+loadSessions();
+loadRecords();
+</script>
+
+{% endblock %}
