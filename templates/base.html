@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AttendAI | Smart Attendance{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{% if current_user.is_authenticated and current_user.role == 'admin' %}{{ url_for('admin.dashboard') }}{% elif current_user.is_authenticated and current_user.role == 'faculty' %}{{ url_for('faculty.dashboard') }}{% elif current_user.is_authenticated and current_user.role == 'student' %}{{ url_for('student.dashboard') }}{% else %}{{ url_for('auth.login') }}{% endif %}"
+           class="brand">
+
+            <div class="brand-icon">A</div>
+
+            <div>
+                <h2>AttendAI</h2>
+                <small>SMART ATTENDANCE</small>
+            </div>
+
+        </a>
+
+        <div class="sidebar-menu">
+
+            {% if current_user.is_authenticated %}
+
+                <p class="menu-label">WORKSPACE</p>
+
+                {% if current_user.role == "admin" %}
+
+                    <a href="{{ url_for('admin.dashboard') }}"
+                       class="menu-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                        <span>▦</span>
+                        Dashboard
+                    </a>
+
+                    <a href="{{ url_for('admin.users') }}"
+                       class="menu-item {% if request.endpoint == 'admin.users' %}active{% endif %}">
+                        <span>♙</span>
+                        User Management
+                    </a>
+
+                    <a href="{{ url_for('admin.timetable') }}"
+                       class="menu-item {% if request.endpoint == 'admin.timetable' %}active{% endif %}">
+                        <span>▤</span>
+                        Timetable
+                    </a>
+
+                    <a href="{{ url_for('reports.attendance_report') }}"
+                       class="menu-item {% if request.endpoint in ['reports.attendance_report', 'reports.attendance_csv'] %}active{% endif %}">
+                        <span>▥</span>
+                        Reports
+                    </a>
+
+                {% elif current_user.role == "faculty" %}
+
+                    <a href="{{ url_for('faculty.dashboard') }}"
+                       class="menu-item {% if request.endpoint == 'faculty.dashboard' %}active{% endif %}">
+                        <span>▦</span>
+                        Dashboard
+                    </a>
+
+                {% elif current_user.role == "student" %}
+
+                    <a href="{{ url_for('student.dashboard') }}"
+                       class="menu-item {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+                        <span>▦</span>
+                        Dashboard
+                    </a>
+
+                {% endif %}
+
+                <p class="menu-label account-label">ACCOUNT</p>
+
+                <a href="{{ url_for('auth.logout') }}"
+                   class="menu-item logout-link">
+                    <span>⇥</span>
+                    Logout
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div class="sidebar-footer">
+
+            <div class="sidebar-footer-brand">
+                <span class="footer-status-dot"></span>
+                System Workspace
+            </div>
+
+            <small>AttendAI · Version 1.0</small>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <div class="topbar-heading-icon">✦</div>
+
+                <div>
+                    <h3>{% block page_heading %}Dashboard{% endblock %}</h3>
+                    <p class="topbar-subtitle">
+                        AI-powered attendance management
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="profile-section">
+
+                {% if current_user.is_authenticated %}
+
+                    <div class="profile-details">
+                        <strong>{{ current_user.name }}</strong>
+                        <small>{{ current_user.role|title }} Account</small>
+                    </div>
+
+                    <div class="profile-avatar">
+                        {{ current_user.name[0]|upper }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+
+            <span>© 2026 AttendAI</span>
+            <span>Smart. Secure. Simple.</span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>
