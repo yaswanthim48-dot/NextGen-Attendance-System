@@ -1,0 +1,255 @@
+
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard | AttendAI{% endblock %}
+{% block page_heading %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+.faculty-welcome {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30px 34px;
+    margin-bottom: 30px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #201d45, #5144a8);
+    color: white;
+}
+
+.faculty-welcome h1 {
+    margin: 12px 0 8px;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.faculty-welcome p {
+    margin: 0;
+    color: #dedafc;
+    font-size: 14px;
+}
+
+.faculty-tag {
+    display: inline-block;
+    padding: 6px 11px;
+    border: 1px solid #ffffff35;
+    border-radius: 20px;
+    color: #e3deff;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+}
+
+.faculty-welcome-icon {
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+    background: #ffffff1c;
+    font-size: 36px;
+}
+
+.faculty-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0 18px;
+}
+
+.faculty-section-heading h2 {
+    margin: 0 0 5px;
+    color: #252442;
+    font-size: 20px;
+}
+
+.faculty-section-heading p {
+    margin: 0;
+    color: #88879b;
+    font-size: 13px;
+}
+
+.timetable-count {
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: #eeeaff;
+    color: #6553d6;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.faculty-table-card {
+    overflow: hidden;
+    border: 1px solid #eae9f2;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 5px 20px #29215a08;
+}
+
+.faculty-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.faculty-table th {
+    padding: 16px 18px;
+    background: #f8f7fc;
+    color: #77758e;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    white-space: nowrap;
+}
+
+.faculty-table td {
+    padding: 17px 18px;
+    border-top: 1px solid #f0eff5;
+    color: #55546b;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.faculty-table tbody tr:hover {
+    background: #fbfaff;
+}
+
+.faculty-subject {
+    color: #292744;
+    font-weight: 700;
+}
+
+.faculty-time {
+    color: #6553d6;
+    font-weight: 600;
+}
+
+.faculty-day {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #f0edff;
+    color: #6251ce;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.faculty-empty {
+    padding: 45px 15px !important;
+    text-align: center;
+    color: #9694a8 !important;
+}
+
+.faculty-empty-icon {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+
+.faculty-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 15px 18px;
+    border: 1px solid #e9e5ff;
+    border-radius: 13px;
+    background: #f8f7ff;
+    color: #68647f;
+    font-size: 12px;
+}
+
+.faculty-info-icon {
+    font-size: 20px;
+}
+
+@media (max-width: 700px) {
+    .faculty-welcome {
+        padding: 23px 20px;
+    }
+
+    .faculty-welcome h1 {
+        font-size: 21px;
+    }
+
+    .faculty-welcome-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 26px;
+    }
+
+    .faculty-table-card {
+        overflow-x: auto;
+    }
+}
+</style>
+
+<div class="faculty-welcome">
+    <div>
+        <span class="faculty-tag">FACULTY PORTAL</span>
+        <h1>Welcome, {{ current_user.name }} 👋</h1>
+        <p>Manage your scheduled classes and attendance activities.</p>
+    </div>
+
+    <div class="faculty-welcome-icon">📚</div>
+</div>
+
+<div class="faculty-section-heading">
+    <div>
+        <h2>My Timetable</h2>
+        <p>View your assigned subjects and classroom schedule.</p>
+    </div>
+
+    <span class="timetable-count">
+        {{ timetable|length }} Classes
+    </span>
+</div>
+
+<div class="faculty-table-card">
+    <table class="faculty-table">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Classroom</th>
+                <th>Floor</th>
+                <th>Day</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in timetable %}
+            <tr>
+                <td class="faculty-subject">{{ item.subject }}</td>
+                <td>{{ item.classroom }}</td>
+                <td>{{ item.floor or "Not specified" }}</td>
+                <td>
+                    <span class="faculty-day">{{ item.day }}</span>
+                </td>
+                <td class="faculty-time">{{ item.start_time }}</td>
+                <td class="faculty-time">{{ item.end_time }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="faculty-empty">
+                    <span class="faculty-empty-icon">📅</span>
+                    <strong>No timetable entries available</strong>
+                    <p>Your assigned classes will appear here.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="faculty-info">
+    <span class="faculty-info-icon">ℹ️</span>
+    <span>Your timetable displays the classes assigned to your faculty account.</span>
+</div>
+
+{% endblock %}
