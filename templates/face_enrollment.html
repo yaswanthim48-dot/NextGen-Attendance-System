@@ -1,0 +1,142 @@
+
+{% extends "base.html" %}
+
+{% block title %}Face Enrollment | AttendAI{% endblock %}
+{% block page_heading %}Face Enrollment{% endblock %}
+
+{% block content %}
+
+<div style="max-width:650px;margin:25px auto;padding:25px;background:white;border-radius:16px;">
+
+    <h2>Student Face Enrollment</h2>
+    <p>Register your face for the project demonstration.</p>
+
+    <video id="camera" autoplay playsinline
+        style="width:100%;background:#111;border-radius:12px;">
+    </video>
+
+    <canvas id="canvas" hidden></canvas>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+        <button type="button" id="startBtn">Start Camera</button>
+        <button type="button" id="captureBtn" disabled>Capture & Enroll</button>
+        <button type="button" id="stopBtn">Stop Camera</button>
+    </div>
+
+    <p style="margin-top:15px;">
+        <label>
+            <input type="checkbox" id="consent">
+            I consent to registering my face image for this project.
+        </label>
+    </p>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+const video = document.getElementById("camera");
+const canvas = document.getElementById("canvas");
+const startBtn = document.getElementById("startBtn");
+const captureBtn = document.getElementById("captureBtn");
+const stopBtn = document.getElementById("stopBtn");
+const consent = document.getElementById("consent");
+const message = document.getElementById("message");
+
+let stream = null;
+
+startBtn.onclick = async function () {
+    try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            message.textContent =
+                "Camera requires HTTPS or localhost. HTTP IP address is not supported.";
+            return;
+        }
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user" },
+            audio: false
+        });
+
+        video.srcObject = stream;
+        await video.play();
+        captureBtn.disabled = false;
+        message.textContent = "Camera started.";
+    } catch (error) {
+        message.textContent = "Camera error: " + error.message;
+    }
+};
+
+captureBtn.onclick = async function () {
+    if (!consent.checked) {
+        message.textContent = "Please give consent first.";
+        return;
+    }
+
+    if (!stream || !video.videoWidth) {
+        message.textContent = "Start camera first.";
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(
+        video, 0, 0, canvas.width, canvas.height
+    );
+
+    canvas.toBlob(async function (blob) {
+        if (!blob) {
+            message.textContent = "Image capture failed.";
+            return;
+        }
+
+        const data = new FormData();
+        data.append("image", blob, "face.jpg");
+        data.append("consent", "yes");
+
+        captureBtn.disabled = true;
+        message.textContent = "Registering...";
+
+        try {
+            const response = await fetch("/face/register", {
+                method: "POST",
+                body: data,
+                credentials: "same-origin"
+            });
+
+            const contentType = response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                const html = await response.text();
+                message.textContent =
+                    "Server returned a webpage instead of JSON. HTTP " +
+                    response.status +
+                    ". Please login again and retry.";
+                console.error(html);
+                return;
+            }
+
+            const result = await response.json();
+            message.textContent = result.message || "Request completed.";
+
+        } catch (error) {
+            message.textContent = "Connection error: " + error.message;
+        } finally {
+            captureBtn.disabled = false;
+        }
+    }, "image/jpeg", 0.9);
+};
+
+stopBtn.onclick = function () {
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+
+    video.srcObject = null;
+    captureBtn.disabled = true;
+    message.textContent = "Camera stopped.";
+};
+</script>
+
+{% endblock %}
