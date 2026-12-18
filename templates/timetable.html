@@ -1,0 +1,151 @@
+
+{% extends "base.html" %}
+
+{% block title %}Timetable Management | AttendAI{% endblock %}
+{% block page_heading %}Timetable Management{% endblock %}
+
+{% block content %}
+
+<style>
+.tt-page {display:grid;gap:24px}
+.tt-banner {padding:25px;border-radius:18px;background:linear-gradient(115deg,#5143d9,#8964f4);color:white}
+.tt-banner h2 {margin:0 0 8px;font-size:25px}
+.tt-banner p {margin:0;opacity:.9}
+.tt-card {background:white;border:1px solid #e9e5ff;border-radius:17px;padding:24px;box-shadow:0 5px 18px #3020800a}
+.tt-heading {margin:0 0 5px;color:#28234d;font-size:20px}
+.tt-sub {margin:0 0 22px;color:#89859b;font-size:13px}
+.tt-form {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.tt-field {display:flex;flex-direction:column;gap:8px}
+.tt-field label {font-size:13px;font-weight:650;color:#514c68}
+.tt-field input,.tt-field select {width:100%;box-sizing:border-box;padding:12px;border:1px solid #e3e0ed;border-radius:10px;background:#fff;color:#28234d;outline:none}
+.tt-field input:focus,.tt-field select:focus {border-color:#8064ee;box-shadow:0 0 0 3px #8064ee18}
+.tt-submit {grid-column:1/-1;border:0;border-radius:10px;padding:13px 20px;background:#674be8;color:white;font-weight:700;cursor:pointer}
+.tt-submit:hover {background:#5136d2}
+.tt-table-wrap {overflow-x:auto}
+.tt-table {width:100%;border-collapse:collapse;min-width:950px}
+.tt-table th {padding:14px 12px;background:#f5f2ff;color:#5e51a0;text-align:left;font-size:12px}
+.tt-table td {padding:14px 12px;border-bottom:1px solid #f0edf7;color:#55516a;font-size:13px}
+.tt-table tr:hover td {background:#fcfbff}
+.tt-delete {border:0;border-radius:8px;padding:8px 12px;background:#fff0f0;color:#d34c4c;cursor:pointer;font-weight:650}
+.tt-delete:hover {background:#ffdddd}
+.tt-back {color:#674be8;text-decoration:none;font-weight:650}
+.tt-empty {text-align:center;padding:30px!important;color:#999!important}
+@media(max-width:750px){.tt-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.tt-form{grid-template-columns:1fr}.tt-card{padding:16px}}
+</style>
+
+<div class="tt-page">
+
+    <div class="tt-banner">
+        <h2>📅 Faculty Timetable</h2>
+        <p>Organize subjects, classrooms, faculty and weekly schedules.</p>
+    </div>
+
+    <div class="tt-card">
+        <h2 class="tt-heading">＋ Add New Timetable</h2>
+        <p class="tt-sub">Enter the complete class schedule details below.</p>
+
+        <form method="POST" class="tt-form">
+
+            <div class="tt-field">
+                <label>Faculty</label>
+                <select name="faculty_id" required>
+                    <option value="">Select Faculty</option>
+                    {% for faculty in faculty_list %}
+                    <option value="{{ faculty.id }}">{{ faculty.name }} ({{ faculty.email }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="tt-field">
+                <label>Subject</label>
+                <input type="text" name="subject" placeholder="Enter subject" required>
+            </div>
+
+            <div class="tt-field">
+                <label>Classroom</label>
+                <input type="text" name="classroom" placeholder="Example: Room 101" required>
+            </div>
+
+            <div class="tt-field">
+                <label>Floor</label>
+                <input type="text" name="floor" placeholder="Example: 1st Floor" required>
+            </div>
+
+            <div class="tt-field">
+                <label>Day</label>
+                <select name="day" required>
+                    <option value="">Select Day</option>
+                    {% for day in ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"] %}
+                    <option value="{{ day }}">{{ day }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="tt-field">
+                <label>Department</label>
+                <input type="text" name="department" placeholder="Example: CSE" required>
+            </div>
+
+            <div class="tt-field">
+                <label>Section</label>
+                <input type="text" name="section" placeholder="Example: A" required>
+            </div>
+
+            <div class="tt-field">
+                <label>Start Time</label>
+                <input type="time" name="start_time" required>
+            </div>
+
+            <div class="tt-field">
+                <label>End Time</label>
+                <input type="time" name="end_time" required>
+            </div>
+
+            <button type="submit" class="tt-submit">＋ Add Timetable</button>
+        </form>
+    </div>
+
+    <div class="tt-card">
+        <h2 class="tt-heading">📋 Existing Timetable</h2>
+        <p class="tt-sub">All scheduled faculty classes.</p>
+
+        <div class="tt-table-wrap">
+            <table class="tt-table">
+                <thead>
+                    <tr>
+                        <th>Faculty</th><th>Subject</th><th>Classroom</th>
+                        <th>Floor</th><th>Day</th><th>Start</th>
+                        <th>End</th><th>Department</th><th>Section</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in timetable_list %}
+                    <tr>
+                        <td>{{ item.faculty.name if item.faculty else "N/A" }}</td>
+                        <td><strong>{{ item.subject }}</strong></td>
+                        <td>{{ item.classroom }}</td>
+                        <td>{{ item.floor or "N/A" }}</td>
+                        <td>{{ item.day }}</td>
+                        <td>{{ item.start_time }}</td>
+                        <td>{{ item.end_time }}</td>
+                        <td>{{ item.department }}</td>
+                        <td>{{ item.section }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.delete_timetable', item_id=item.id) }}" onsubmit="return confirm('Delete this timetable entry?');">
+                                <button type="submit" class="tt-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="10" class="tt-empty">📅 No timetable entries available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a class="tt-back" href="{{ url_for('admin.dashboard') }}">← Back to Dashboard</a>
+
+</div>
+{% endblock %}
