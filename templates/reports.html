@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+
+{% block title %}Attendance Reports | AttendAI{% endblock %}
+{% block page_heading %}Attendance Reports{% endblock %}
+
+{% block content %}
+
+<style>
+.rp-page {display:grid;gap:22px}
+.rp-banner {padding:25px;border-radius:18px;background:linear-gradient(115deg,#5143d9,#8964f4);color:white}
+.rp-banner h2 {margin:0 0 8px;font-size:25px}
+.rp-banner p {margin:0;opacity:.9}
+.rp-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rp-stat {background:white;border:1px solid #e9e5ff;border-radius:15px;padding:20px}
+.rp-stat span {font-size:13px;color:#858197}
+.rp-stat h2 {font-size:27px;color:#28234d;margin:8px 0 0}
+.rp-card {background:white;border:1px solid #e9e5ff;border-radius:17px;padding:22px;box-shadow:0 5px 18px #3020800a}
+.rp-card h3 {margin:0 0 7px;color:#28234d}
+.rp-muted {color:#89859b;font-size:13px;margin:0 0 18px}
+.rp-download {display:inline-block;text-decoration:none;background:#674be8;color:white;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:700}
+.rp-download:hover {background:#5136d2}
+.rp-table-wrap {overflow-x:auto}
+.rp-table {width:100%;border-collapse:collapse;min-width:700px}
+.rp-table th {padding:14px;background:#f5f2ff;color:#5e51a0;text-align:left;font-size:12px}
+.rp-table td {padding:14px;border-bottom:1px solid #f0edf7;color:#55516a;font-size:13px}
+.rp-table tr:hover td {background:#fcfbff}
+.rp-status {display:inline-block;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.rp-present {background:#e2f8ed;color:#15945b}
+.rp-absent {background:#ffe8e8;color:#d34c4c}
+.rp-pending {background:#fff2dc;color:#bd801c}
+.rp-yes {color:#15945b;font-weight:700}
+.rp-no {color:#d34c4c;font-weight:700}
+.rp-empty {padding:35px;text-align:center;color:#9691a5}
+@media(max-width:550px){.rp-summary{grid-template-columns:1fr}.rp-card{padding:15px}}
+</style>
+
+<div class="rp-page">
+
+    <div class="rp-banner">
+        <h2>📊 Attendance Analytics</h2>
+        <p>Monitor student attendance records and export reports.</p>
+    </div>
+
+    <div class="rp-summary">
+        <div class="rp-stat">
+            <span>📋 Total Attendance Records</span>
+            <h2>{{ records|length }}</h2>
+        </div>
+        <div class="rp-stat">
+            <span>📥 Report Export</span>
+            <h2>CSV</h2>
+        </div>
+    </div>
+
+    <div class="rp-card">
+        <h3>Attendance Records</h3>
+        <p class="rp-muted">Student attendance details and verification status.</p>
+
+        <a href="{{ url_for('reports.attendance_csv') }}" class="rp-download">⬇ Download CSV Report</a>
+
+        <div style="height:20px"></div>
+
+        {% if records %}
+        <div class="rp-table-wrap">
+            <table class="rp-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Roll Number</th>
+                        <th>Subject</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Start</th>
+                        <th>End</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td><strong>{{ record.student.name }}</strong></td>
+                        <td>{{ record.student.roll_number or "N/A" }}</td>
+                        <td>{{ record.session.timetable.subject }}</td>
+                        <td>{{ record.session.session_date }}</td>
+                        <td>
+                            {% set status = record.attendance_status|upper %}
+                            <span class="rp-status {% if status == 'PRESENT' %}rp-present{% elif status == 'ABSENT' %}rp-absent{% else %}rp-pending{% endif %}">
+                                {{ status }}
+                            </span>
+                        </td>
+                        <td class="{{ 'rp-yes' if record.start_verified else 'rp-no' }}">{{ "✓ Yes" if record.start_verified else "✗ No" }}</td>
+                        <td class="{{ 'rp-yes' if record.end_verified else 'rp-no' }}">{{ "✓ Yes" if record.end_verified else "✗ No" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="rp-empty">
+            <div style="font-size:40px">📊</div>
+            <h3>No Attendance Records</h3>
+            <p>Attendance records will appear here after attendance is recorded.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
