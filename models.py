@@ -60,6 +60,11 @@ class AttendanceSession(db.Model):
 
     timetable = db.relationship("Timetable")
 
+    classroom_latitude = db.Column(db.Float, nullable=True)
+    classroom_longitude = db.Column(db.Float, nullable=True)
+    allowed_radius = db.Column(db.Float, default=100)
+
+
 
 class Attendance(db.Model):
     __tablename__ = "attendance"
